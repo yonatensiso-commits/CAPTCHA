@@ -1,0 +1,2699 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CAPTCHA Verification (500)</title>
+  <style>
+    :root{
+      --bg:#f1f3f4;
+      --card:#ffffff;
+      --muted:#5f6368;
+      --text:#202124;
+      --border:rgba(0,0,0,.14);
+      --border2:rgba(0,0,0,.10);
+      --blue:#1a73e8;
+      --green:#137333;
+      --red:#a50e0e;
+      --shadow:0 6px 18px rgba(0,0,0,.12);
+
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, "Noto Sans Hebrew", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:var(--sans);
+      min-height:100svh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+
+    #app{
+      width:min(1020px, 100%);
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:10px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    header{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 14px;
+      background:#f8f9fa;
+      border-bottom:1px solid var(--border2);
+    }
+    .brand{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+    .logo{
+      width:18px; height:18px;
+      border-radius:4px;
+      background:linear-gradient(180deg, #1a73e8, #0b57d0);
+      box-shadow:0 2px 6px rgba(26,115,232,.25);
+    }
+    .brandTitle{ font-weight:700; letter-spacing:.2px; }
+    .pill{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:6px 10px;
+      border:1px solid var(--border2);
+      border-radius:999px;
+      background:#fff;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+
+    .meta{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .timeBox{ display:flex; align-items:baseline; gap:10px; }
+    .timeLabel{ color:var(--muted); font-size:12px; }
+    .timeValue{
+      font-family:var(--mono);
+      font-size:18px;
+      font-weight:800;
+      color:var(--text);
+      letter-spacing:.5px;
+      min-width:78px;
+      text-align:left;
+    }
+
+    main{ padding:14px; }
+    .card{
+      border:1px solid var(--border2);
+      border-radius:10px;
+      padding:14px;
+      background:#fff;
+    }
+
+    .big{ font-size:18px; font-weight:800; margin:0 0 10px; }
+    .prompt{ margin:0 0 12px; line-height:1.35; color:var(--text); }
+    .muted{ color:var(--muted); }
+    .hint{ font-size:12px; color:var(--muted); margin-top:10px; }
+    .mono{ font-family:var(--mono); }
+
+    input[type="text"], input[type="number"]{
+      width:min(620px, 100%);
+      background:#fff;
+      border:1px solid var(--border2);
+      border-radius:8px;
+      padding:10px 10px;
+      color:var(--text);
+      outline:none;
+      font-family:var(--mono);
+      font-size:14px;
+    }
+    input:focus{ border-color:rgba(26,115,232,.55); box-shadow:0 0 0 3px rgba(26,115,232,.12); }
+
+    button{
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      user-select:none;
+      touch-action:manipulation;
+    }
+    button:hover{ background:#f8f9fa; }
+    button:active{ transform:translateY(1px); }
+    button.primary{
+      background:#e8f0fe;
+      border-color:rgba(26,115,232,.45);
+      color:#174ea6;
+      font-weight:700;
+    }
+    button.danger{
+      background:#fce8e6;
+      border-color:rgba(217,48,37,.35);
+      color:var(--red);
+      font-weight:700;
+    }
+    button.good{
+      background:#e6f4ea;
+      border-color:rgba(52,168,83,.35);
+      color:var(--green);
+      font-weight:700;
+    }
+    button:disabled{ opacity:.55; cursor:not-allowed; }
+
+    footer{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:12px 14px;
+      border-top:1px solid var(--border2);
+      background:#f8f9fa;
+      flex-wrap:wrap;
+    }
+
+    #status{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      color:var(--muted);
+      font-family:var(--mono);
+      font-size:12px;
+    }
+    .toast{
+      margin-inline-start:auto;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border2);
+      background:#fff;
+      color:var(--muted);
+      font-family:var(--mono);
+      font-size:12px;
+      max-width:min(720px, 100%);
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .toast.good{
+      border-color:rgba(52,168,83,.35);
+      color:var(--green);
+      background:#e6f4ea;
+    }
+    .toast.bad{
+      border-color:rgba(217,48,37,.30);
+      color:var(--red);
+      background:#fce8e6;
+    }
+
+    .row{ display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start; }
+    .col{ flex:1 1 320px; min-width:280px; }
+
+    /* choices */
+    .choices{ display:grid; gap:10px; grid-template-columns: repeat(2, minmax(0,1fr)); width:min(900px, 100%); }
+    .choice{ text-align:right; padding:10px; border-radius:10px; border:1px solid var(--border2); background:#fff; }
+
+    /* chips */
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; width:min(940px, 100%); }
+    .chip{ font-family:var(--mono); padding:8px 10px; border-radius:999px; border:1px solid var(--border2); background:#fff; }
+    .chip.selected{ background:#e8f0fe; border-color:rgba(26,115,232,.45); color:#174ea6; }
+
+    /* memory */
+    .pads{ display:grid; grid-template-columns: repeat(2, 110px); gap:10px; }
+    .pad{
+      height:110px; border-radius:12px;
+      border:1px solid var(--border2);
+      cursor:pointer;
+      transition: outline .12s ease, filter .12s ease;
+      outline: 0 solid rgba(26,115,232,0);
+      background:#fff;
+    }
+    .pad.r{ background:#fce8e6; }
+    .pad.b{ background:#e8f0fe; }
+    .pad.g{ background:#e6f4ea; }
+    .pad.y{ background:#fef7e0; }
+    .pad.glow{ outline: 4px solid rgba(26,115,232,.22); filter:brightness(1.02) saturate(1.15); }
+
+    /* reaction */
+    .arena{
+      width:min(820px, 100%);
+      height:170px;
+      border-radius:12px;
+      border:1px solid var(--border2);
+      background:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:var(--mono);
+      font-size:44px;
+      position:relative;
+    }
+    .arena .badge{
+      position:absolute;
+      top:10px; inset-inline-start:10px;
+      font-size:12px;
+      color:var(--muted);
+      border:1px solid var(--border2);
+      border-radius:999px;
+      padding:5px 10px;
+      background:#fff;
+    }
+
+    /* slider */
+    .sliderRow{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    input[type="range"]{ width:min(620px, 100%); }
+
+    /* dial */
+    .dial{
+      width:140px; height:140px;
+      border-radius:50%;
+      border:1px solid var(--border2);
+      background:#fff;
+      position:relative;
+    }
+    .dial:before{
+      content:"";
+      position:absolute; inset:10px;
+      border-radius:50%;
+      border:1px dashed rgba(0,0,0,.10);
+    }
+    .needle{
+      position:absolute;
+      width:4px; height:58px;
+      background: rgba(26,115,232,.95);
+      top:12px; left:50%;
+      transform-origin: 50% 58px;
+      transform: translateX(-50%) rotate(0deg);
+      border-radius:999px;
+    }
+    .centerDot{
+      position:absolute; width:10px; height:10px; border-radius:50%;
+      background: rgba(0,0,0,.25);
+      top:50%; left:50%; transform: translate(-50%,-50%);
+    }
+
+    /* hidden confirm */
+    .scrollBox{
+      width:min(940px, 100%);
+      height:210px;
+      overflow:auto;
+      border-radius:10px;
+      border:1px solid var(--border2);
+      background:#fff;
+      padding:12px;
+    }
+    .fakeLink{ color:#d93025; text-decoration:underline; cursor:pointer; }
+
+    /* captcha text */
+    .captcha{
+      display:inline-block;
+      font-family:var(--mono);
+      font-size:24px;
+      letter-spacing:3px;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid var(--border2);
+      background:#fff;
+      position:relative;
+      overflow:hidden;
+    }
+    .captcha:after{
+      content:"";
+      position:absolute; inset:-16px;
+      background: repeating-linear-gradient( 25deg,
+        rgba(0,0,0,.08) 0px, rgba(0,0,0,.08) 2px,
+        transparent 2px, transparent 8px
+      );
+      opacity:.35;
+      transform: rotate(7deg);
+      pointer-events:none;
+    }
+
+    /* tictactoe */
+    .ttt{ display:grid; grid-template-columns: repeat(3, 84px); gap:10px; }
+    .cell{
+      width:84px; height:84px;
+      border-radius:12px;
+      border:1px solid var(--border2);
+      background:#fff;
+      display:flex; align-items:center; justify-content:center;
+      font-size:32px;
+      font-family:var(--mono);
+      cursor:pointer;
+      user-select:none;
+    }
+    .cell:hover{ background:#f8f9fa; }
+
+    /* rps */
+    .rps{ display:flex; gap:10px; flex-wrap:wrap; }
+    .rps button{ font-family:var(--mono); }
+
+    /* maze */
+    .mazeWrap{ display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; }
+    .maze{
+      display:grid;
+      gap:2px;
+      background:#fff;
+      padding:8px;
+      border-radius:10px;
+      border:1px solid var(--border2);
+    }
+    .mcell{ width:16px; height:16px; border-radius:4px; background:#fff; }
+    .mwall{ background: rgba(0,0,0,.10); }
+    .mplayer{ background: rgba(26,115,232,.95); }
+    .mgoal{ background: rgba(52,168,83,.95); }
+
+    .arrowPad{ display:grid; grid-template-columns: 44px 44px 44px; gap:8px; }
+    .arrowPad button{ width:44px; height:44px; border-radius:10px; }
+
+    /* sort drag */
+    .list{ width:min(620px, 100%); display:grid; gap:8px; }
+    .item{
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid var(--border2);
+      background:#fff;
+      font-family:var(--mono);
+      cursor:grab;
+    }
+    .item.dragging{ opacity:.45; }
+    .dropHint{ outline:2px dashed rgba(26,115,232,.35); }
+
+    /* NEW: Odd-one-out grid */
+    .grid{
+      display:grid;
+      gap:8px;
+      width:min(720px, 100%);
+    }
+    .tile{
+      border:1px solid var(--border2);
+      border-radius:10px;
+      background:#fff;
+      height:58px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:var(--mono);
+      font-size:22px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .tile:hover{ background:#f8f9fa; }
+
+    /* NEW: Pattern lock */
+    .patWrap{
+      width:min(360px, 100%);
+      border:1px solid var(--border2);
+      border-radius:12px;
+      padding:14px;
+      background:#fff;
+    }
+    .patGrid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:14px;
+      justify-items:center;
+      align-items:center;
+    }
+    .dot{
+      width:62px;
+      height:62px;
+      border-radius:999px;
+      border:2px solid rgba(26,115,232,.35);
+      background:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:var(--mono);
+      font-size:14px;
+      cursor:pointer;
+      user-select:none;
+      transition: background .12s ease, transform .05s ease;
+    }
+    .dot:active{ transform: translateY(1px); }
+    .dot.on{
+      background:#e8f0fe;
+      border-color: rgba(26,115,232,.75);
+    }
+
+    /* NEW: Moving button */
+    .moveArea{
+      width:min(820px, 100%);
+      height:220px;
+      border:1px solid var(--border2);
+      border-radius:12px;
+      background:#fff;
+      position:relative;
+      overflow:hidden;
+    }
+    .floatBtn{
+      position:absolute;
+      inset-inline-start:20px;
+      top:20px;
+    }
+    .decoyBtn{
+      position:absolute;
+      inset-inline-end:14px;
+      bottom:14px;
+    }
+
+    /* NEW: Hold-to-confirm */
+    .holdBox{
+      width:min(820px, 100%);
+      border:1px solid var(--border2);
+      border-radius:12px;
+      padding:14px;
+      background:#fff;
+    }
+    .progressOuter{
+      width:100%;
+      height:10px;
+      border-radius:999px;
+      border:1px solid var(--border2);
+      background:#fff;
+      overflow:hidden;
+    }
+    .progressInner{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, #1a73e8, #34a853);
+      transition: width .05s linear;
+    }
+
+    /* subtle shake on fail */
+    @keyframes shake { 0%,100%{ transform:translateX(0) } 25%{ transform:translateX(3px) } 75%{ transform:translateX(-3px)} }
+    .shake{ animation:shake .18s linear 2; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div class="brandTitle">CAPTCHA Verification</div>
+      <div class="pill" id="pillLevel">שלב 1/500</div>
+      <div class="pill" id="pillRound">סבב 1/20</div>
+    </div>
+    <div class="meta">
+      <div class="timeBox">
+        <div class="timeLabel">זמן שנותר</div>
+        <div class="timeValue" id="pillTime">--:--</div>
+      </div>
+      <div class="pill">שיא: <span id="pillBest">1</span></div>
+      <div class="pill">fails: <span id="failsView">0</span></div>
+      <div class="pill">attempt: <span id="attemptView">1</span></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="card" id="stage"></div>
+  </main>
+
+  <footer>
+    <div id="status">
+      <span>attemptSeed=<span id="seedView">-</span></span>
+      <span class="toast" id="toast">Security check in progress.</span>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button id="submitBtn" class="primary">אימות / המשך</button>
+      <button id="restartBtn" class="danger">התחל מהתחלה</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // ========== CONFIG ==========
+  const TOTAL_LEVELS = 500;
+  const SLOTS_PER_ROUND = 25;
+  const TOTAL_ROUNDS = Math.ceil(TOTAL_LEVELS / SLOTS_PER_ROUND);
+
+  // ========== DOM ==========
+  const stage = document.getElementById('stage');
+  const submitBtn = document.getElementById('submitBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const pillLevel = document.getElementById('pillLevel');
+  const pillRound = document.getElementById('pillRound');
+  const pillTime = document.getElementById('pillTime');
+  const toast = document.getElementById('toast');
+  const seedView = document.getElementById('seedView');
+  const attemptView = document.getElementById('attemptView');
+  const failsView = document.getElementById('failsView');
+  const bestView = document.getElementById('pillBest');
+
+  // ========== RNG ==========
+  function xmur3(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+      h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    return function() {
+      h = Math.imul(h ^ (h >>> 16), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      return (h ^= h >>> 16) >>> 0;
+    };
+  }
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function makeRng(seedStr){
+    const seedFn = xmur3(seedStr);
+    return mulberry32(seedFn());
+  }
+  function randomSeedString(){
+    try{
+      const a = new Uint32Array(4);
+      crypto.getRandomValues(a);
+      return [...a].map(x => x.toString(16).padStart(8,'0')).join('');
+    } catch {
+      return String(Date.now()) + '_' + Math.random().toString(16).slice(2);
+    }
+  }
+
+  // ========== STATE (persistent) ==========
+  const LS = {
+    fails: 'captchaVerify_fails',
+    best: 'captchaVerify_best',
+    attempt: 'captchaVerify_attempt',
+    attemptSeed: 'captchaVerify_attemptSeed'
+  };
+
+  let level = 1;
+  let fails = Number(localStorage.getItem(LS.fails) || 0);
+  let best = Number(localStorage.getItem(LS.best) || 1);
+  let attempt = Number(localStorage.getItem(LS.attempt) || 1);
+  let attemptSeed = localStorage.getItem(LS.attemptSeed);
+
+  if(!attemptSeed){
+    attemptSeed = randomSeedString();
+    localStorage.setItem(LS.attemptSeed, attemptSeed);
+    localStorage.setItem(LS.attempt, String(attempt));
+  }
+
+  failsView.textContent = fails;
+  bestView.textContent = best;
+  attemptView.textContent = attempt;
+  seedView.textContent = attemptSeed;
+
+  function newAttemptSeed(){
+    attempt++;
+    attemptSeed = randomSeedString();
+    localStorage.setItem(LS.attempt, String(attempt));
+    localStorage.setItem(LS.attemptSeed, attemptSeed);
+    attemptView.textContent = attempt;
+    seedView.textContent = attemptSeed;
+  }
+
+  // ========== TIMER ==========
+  let timerId = null;
+  function formatMMSS(ms){
+    const total = Math.ceil(ms / 1000);
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m}:${String(s).padStart(2,'0')}`;
+  }
+  function clearTimer(){
+    if(timerId){ clearInterval(timerId); timerId = null; }
+  }
+  function startTimer(ms){
+    clearTimer();
+    const end = performance.now() + ms;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil(end - performance.now()));
+      pillTime.textContent = formatMMSS(left);
+      pillTime.style.color = (left <= 10000) ? '#a50e0e' : '#202124';
+      if(left <= 0){
+        clearTimer();
+        fail("נגמר הזמן");
+      }
+    };
+    tick();
+    timerId = setInterval(tick, 120);
+  }
+
+  // ========== HELPERS ==========
+  const clamp = (x,a,b)=>Math.max(a,Math.min(b,x));
+  const randInt = (rng, a, b) => Math.floor(rng()*(b-a+1))+a;
+  const choice = (rng, arr) => arr[Math.floor(rng()*arr.length)];
+  const shuffle = (rng, arr) => {
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(rng()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  };
+  const isPrime = (n)=>{
+    if(n<2) return false;
+    for(let i=2;i*i<=n;i++) if(n%i===0) return false;
+    return true;
+  };
+  const gcd = (a,b)=> b ? gcd(b, a%b) : Math.abs(a);
+
+  function tierForRound(r){
+    // 20 rounds => 5 tiers
+    if(r <= 4) return 1;   // easy
+    if(r <= 8) return 2;   // medium
+    if(r <= 12) return 3;  // advanced
+    if(r <= 16) return 4;  // hard
+    return 5;              // insane
+  }
+  function randNonZeroInt(rng, a, b){
+    let x = 0;
+    while(x === 0) x = randInt(rng, a, b);
+    return x;
+  }
+  function makeNumericChoices(rng, correct, spread, count=4){
+    const set = new Set([correct]);
+    while(set.size < count){
+      const cand = correct + randInt(rng, -spread, spread);
+      if(cand === correct) continue;
+      set.add(cand);
+    }
+    return shuffle(rng, [...set].map(String));
+  }
+
+  function setToast(msg, kind){
+    toast.classList.remove('good','bad');
+    if(kind) toast.classList.add(kind);
+    toast.textContent = msg;
+  }
+
+  function metaForLevel(n){
+    const round = Math.ceil(n / SLOTS_PER_ROUND);
+    const slot = ((n - 1) % SLOTS_PER_ROUND) + 1;
+    return { round, slot };
+  }
+
+  function baseTimeFor(type, round){
+    // "רשמי" + מספיק זמן. הקושי עולה בעיקר במטלות עצמן.
+    const r = round;
+    const map = {
+      MATH_INPUT:        22000 - r*350,
+      MATH_MC:           22000 - r*350,
+      ORDER_OPS:         26000 - r*450,
+      PERCENT:           28000 - r*480,
+      EQUATION:          28000 - r*480,
+      SEQUENCE:          26000 - r*450,
+      SELECT_ALL:        26000 - r*420,
+
+      MEMORY:            30000 - r*420,
+      REACTION:          24000 - r*350,
+      SLIDER:            22000 - r*350,
+      ANGLE:             22000 - r*350,
+      HIDDEN:            28000 - r*400,
+      CAPTCHA:           28000 - r*400,
+      TRUEFALSE:         20000 - r*300,
+
+      TICTACTOE:         32000 - r*240,
+      RPS:               30000 - r*220,
+      MAZE:              36000 - r*240,
+      SORT:              30000 - r*260,
+      FORM_TRAP:         28000 - r*260,
+      BOSS:              42000 - r*280,
+
+      MOVING_BUTTON:     26000 - r*260,
+      ODD_ONE_OUT:       24000 - r*240,
+      PATTERN_LOCK:      30000 - r*300,
+      WORD_SCRAMBLE:     26000 - r*240,
+      HOLD_TO_CONFIRM:   26000 - r*240
+    };
+
+    const base = (map[type] ?? 24000);
+    const scaled = Math.round(base * 2.6);
+    return clamp(scaled, 45000, 240000); // 45s–4m
+  }
+
+  // ========== FLOW ==========
+  let current = null; // {submit?, destroy?}
+
+  function cleanup(){
+    clearTimer();
+    submitBtn.disabled = false;
+    submitBtn.style.display = '';
+    submitBtn.textContent = 'אימות / המשך';
+    if(current && current.destroy) current.destroy();
+    current = null;
+  }
+
+  function resetToLevel1(reason){
+    fails++;
+    localStorage.setItem(LS.fails, String(fails));
+    failsView.textContent = fails;
+
+    // every reset changes content (attemptSeed), but order/difficulty stays by level->round->slot
+    newAttemptSeed();
+
+    level = 1;
+    setToast("FAILED: " + reason + " → restart", "bad");
+    startLevel();
+  }
+
+  function fail(reason){
+    stage.classList.remove('shake');
+    void stage.offsetWidth;
+    stage.classList.add('shake');
+    resetToLevel1(reason);
+  }
+
+  function success(){
+    setToast("PASSED", "good");
+    level++;
+    if(level > TOTAL_LEVELS){
+      cleanup();
+      stage.innerHTML = `
+        <p class="big">Verification complete.</p>
+        <p class="prompt muted">עברת ${TOTAL_LEVELS} שלבים. (המערכת עדיין חושדת.)</p>
+        <div class="row">
+          <button class="primary" id="again">התחל שוב (attempt חדש)</button>
+        </div>
+        <p class="hint muted">Privacy · Terms</p>
+      `;
+      document.getElementById('again').onclick = () => {
+        newAttemptSeed();
+        level = 1;
+        startLevel();
+      };
+      return;
+    }
+    best = Math.max(best, level);
+    localStorage.setItem(LS.best, String(best));
+    bestView.textContent = best;
+    startLevel();
+  }
+
+  // ========== CHALLENGES ==========
+  function mountMathInput(rng, round){
+    const tier = tierForRound(round);
+
+    let exprText = "";
+    let ans = 0;
+
+    if(tier === 1){
+      const a = randInt(rng, 1, 25);
+      const b = randInt(rng, 1, 25);
+      const op = choice(rng, ['+','-']);
+      exprText = `${a} ${op} ${b}`;
+      ans = op==='+' ? a+b : a-b;
+    }
+    else if(tier === 2){
+      const op = choice(rng, ['+','-','*','/']);
+      if(op === '/'){
+        const d = randInt(rng, 2, 12);
+        const q = randInt(rng, 2, 30);
+        exprText = `${d*q} ÷ ${d}`;
+        ans = q;
+      } else {
+        const a = randInt(rng, -30, 45);
+        const b = randInt(rng, -30, 45);
+        exprText = `${a} ${op} ${b}`;
+        ans = op==='+' ? a+b : op==='-' ? a-b : a*b;
+      }
+    }
+    else if(tier === 3){
+      const a = randInt(rng, -25, 45);
+      const b = randInt(rng, -25, 45);
+      const c = randInt(rng, 2, 18);
+      const variant = choice(rng, [1,2,3]);
+      if(variant === 1){
+        exprText = `(${a} + ${b}) × ${c}`;
+        ans = (a+b)*c;
+      } else if(variant === 2){
+        exprText = `${a} + ${c} × (${b} - 2)`;
+        ans = a + c*(b-2);
+      } else {
+        exprText = `(${a} × ${c}) - (${b} + ${c})`;
+        ans = (a*c) - (b+c);
+      }
+    }
+    else if(tier === 4){
+      const mode = choice(rng, ['ABS','POW','MIX']);
+      if(mode === 'POW'){
+        const a = randInt(rng, 2, 10);
+        const p = randInt(rng, 2, 4);
+        exprText = `${a}^${p}`;
+        ans = Math.pow(a,p);
+      } else if(mode === 'ABS'){
+        const a = randInt(rng, -120, 120);
+        const b = randInt(rng, -80, 80);
+        exprText = `| ${a} - ${b} |`;
+        ans = Math.abs(a-b);
+      } else {
+        const a = randInt(rng, 2, 14);
+        const b = randInt(rng, -50, 50);
+        exprText = `| ${a}^2 + (${b}) |`;
+        ans = Math.abs(a*a + b);
+      }
+    }
+    else {
+      // tier 5: fractions but integer result
+      const b = randInt(rng, 2, 12);
+      const k = randInt(rng, 2, 25);
+      const c = b * k;
+      const a = randInt(rng, 2, 18);
+      const variant = choice(rng, [1,2,3]);
+
+      if(variant === 1){
+        exprText = `(${a}/${b}) × ${c}`;
+        ans = (a*c)/b;
+      } else if(variant === 2){
+        const d = randInt(rng, 2, 14);
+        const m = randInt(rng, 2, 22);
+        const e = d*m;
+        exprText = `${e} ÷ ${d} + ${a}`;
+        ans = (e/d) + a;
+      } else {
+        exprText = `${a*b} - (${c}/${b})`;
+        ans = (a*b) - (c/b);
+      }
+    }
+
+    stage.innerHTML = `
+      <p class="big">Math check</p>
+      <p class="prompt">Solve: <span class="mono">${exprText}</span></p>
+      <input id="in" inputmode="numeric" autocomplete="off" placeholder="Answer…" />
+      <div class="hint">Tier: <span class="mono">${tier}</span> · Wrong = restart (attempt changes).</div>
+    `;
+    const input = document.getElementById('in');
+    input.focus();
+
+    return {
+      submit(){
+        const v = input.value.trim();
+        if(v === '') return fail("no answer");
+        if(Number(v) === ans) return success();
+        return fail("wrong answer");
+      },
+      destroy(){}
+    };
+  }
+
+  function mountMathMC(rng, round){
+    const tier = tierForRound(round);
+
+    let prompt = "";
+    let correct = "";       // string
+    let choicesArr = [];    // string[]
+    let picked = null;
+
+    const kind = (() => {
+      if(tier === 1) return choice(rng, ['INT_OP','PRIME_EASY']);
+      if(tier === 2) return choice(rng, ['INT_OP','DIV_INT','UNIT_CONVERT']);
+      if(tier === 3) return choice(rng, ['FRAC_SIMPLIFY','INT_OP','PERCENT_SIMPLE']);
+      if(tier === 4) return choice(rng, ['FRAC_OP_INT_RESULT','ABS','GCD_LCM']);
+      return choice(rng, ['SYSTEM_X','ORDER_OPS_MC','FRAC_SIMPLIFY','GCD_LCM']);
+    })();
+
+    if(kind === 'INT_OP'){
+      const a = randInt(rng, -60, 120);
+      const b = randInt(rng, -60, 120);
+      const op = choice(rng, ['+','-','*']);
+      const ans = op==='+'?a+b:op==='-'?a-b:a*b;
+      prompt = `בחר/י את התשובה הנכונה: ${a} ${op} ${b}`;
+      correct = String(ans);
+      choicesArr = makeNumericChoices(rng, ans, 16 + round*2);
+    }
+
+    else if(kind === 'DIV_INT'){
+      const d = randInt(rng, 2, 16);
+      const q = randInt(rng, 2, 35 + round);
+      prompt = `בחר/י את התשובה הנכונה: ${d*q} ÷ ${d}`;
+      correct = String(q);
+      choicesArr = makeNumericChoices(rng, q, 12 + round);
+    }
+
+    else if(kind === 'PRIME_EASY'){
+      let p = randInt(rng, 10, 140);
+      while(!isPrime(p)) p++;
+      const cands = new Set([p]);
+      while(cands.size < 4){
+        let x = randInt(rng, 12, 140);
+        if(isPrime(x)) continue;
+        cands.add(x);
+      }
+      choicesArr = shuffle(rng, [...cands].map(String));
+      correct = String(p);
+      prompt = `איזה מהמספרים הבאים הוא מספר ראשוני?`;
+    }
+
+    else if(kind === 'UNIT_CONVERT'){
+      const mode = choice(rng, ['H_TO_MIN','MIN_TO_SEC','KM_TO_M']);
+      if(mode === 'H_TO_MIN'){
+        const h = choice(rng, [0.5, 1.5, 2, 2.5, 3, 3.5]);
+        const ans = h * 60;
+        prompt = `המרה: ${h} שעות הן כמה דקות?`;
+        correct = String(ans);
+        choicesArr = shuffle(rng, [ans, ans+30, ans-30, ans+60].map(String));
+      } else if(mode === 'MIN_TO_SEC') {
+        const m = randInt(rng, 2, 20);
+        const ans = m * 60;
+        prompt = `המרה: ${m} דקות הן כמה שניות?`;
+        correct = String(ans);
+        choicesArr = shuffle(rng, [ans, ans+60, ans-60, ans+120].map(String));
+      } else {
+        const km = randInt(rng, 1, 9 + round);
+        const ans = km * 1000;
+        prompt = `המרה: ${km} ק"מ הם כמה מטרים?`;
+        correct = String(ans);
+        choicesArr = shuffle(rng, [ans, ans+1000, ans-1000, ans+500].map(String));
+      }
+    }
+
+    else if(kind === 'PERCENT_SIMPLE'){
+      const base = randInt(rng, 40, 600);
+      const pct = choice(rng, [10,20,25,50]);
+      const ans = base * pct / 100;
+      prompt = `כמה זה ${pct}% מתוך ${base}?`;
+      correct = String(ans);
+      choicesArr = shuffle(rng, [ans, ans+5, ans-5, ans+10].map(x=>String(Math.round(x))));
+    }
+
+    else if(kind === 'FRAC_SIMPLIFY'){
+      let num = randInt(rng, 8, 120 + round*8);
+      let den = randInt(rng, 8, 120 + round*8);
+      const g = gcd(num, den);
+      const sNum = num/g, sDen = den/g;
+      prompt = `פשט/י את השבר: ${num}/${den}`;
+      correct = `${sNum}/${sDen}`;
+
+      const distract = new Set([correct]);
+      while(distract.size < 4){
+        const n = Math.max(1, sNum + randInt(rng,-3,3));
+        const d = Math.max(1, sDen + randInt(rng,-3,3));
+        const cand = `${n}/${d}`;
+        if(cand !== correct) distract.add(cand);
+      }
+      choicesArr = shuffle(rng, [...distract]);
+    }
+
+    else if(kind === 'FRAC_OP_INT_RESULT'){
+      const b = randInt(rng, 2, 14);
+      const k = randInt(rng, 2, 30);
+      const c = b*k;
+      const a = randInt(rng, 2, 18);
+      const ans = (a*c)/b;
+      prompt = `בחר/י את התשובה הנכונה: (${a}/${b}) × ${c}`;
+      correct = String(ans);
+      choicesArr = makeNumericChoices(rng, ans, 20 + round*2);
+    }
+
+    else if(kind === 'ABS'){
+      const a = randInt(rng, -200, 200);
+      const b = randInt(rng, -200, 200);
+      const ans = Math.abs(a-b);
+      prompt = `בחר/י את התשובה הנכונה: | ${a} - ${b} |`;
+      correct = String(ans);
+      choicesArr = makeNumericChoices(rng, ans, 30 + round*3);
+    }
+
+    else if(kind === 'GCD_LCM'){
+      const a = randInt(rng, 12, 84);
+      const b = randInt(rng, 12, 84);
+      const mode = choice(rng, ['GCD','LCM']);
+      const g = gcd(a,b);
+      const l = Math.abs(a*b)/g;
+      const ans = (mode==='GCD') ? g : l;
+      prompt = `${mode==='GCD'?'מה ה-GCD':'מה ה-LCM'} של ${a} ו-${b}?`;
+      correct = String(ans);
+      choicesArr = makeNumericChoices(rng, ans, 35 + round*3);
+    }
+
+    else if(kind === 'SYSTEM_X'){
+      const x = randInt(rng, -10-round, 10+round);
+      const y = randInt(rng, -10-round, 10+round);
+      const s = x+y;
+      const d = x-y;
+      prompt = `פתור/י עבור x:  x + y = ${s}  וגם  x − y = ${d}`;
+      correct = String(x);
+      choicesArr = makeNumericChoices(rng, x, 12 + round*2);
+    }
+
+    else if(kind === 'ORDER_OPS_MC'){
+      const a = randInt(rng, 2, 30+round*2);
+      const b = randInt(rng, 2, 30+round*2);
+      const c = randInt(rng, 2, 12+round);
+      const ans = (a+b)*c - 3;
+      prompt = `בחר/י: (${a}+${b})×${c}−3`;
+      correct = String(ans);
+      choicesArr = makeNumericChoices(rng, ans, 24 + round*2);
+    }
+
+    stage.innerHTML = `
+      <p class="big">Multiple choice</p>
+      <p class="prompt">${prompt}</p>
+      <div class="choices" id="choices"></div>
+      <div class="hint">Tier: <span class="mono">${tier}</span></div>
+    `;
+
+    const box = document.getElementById('choices');
+    choicesArr.forEach((c) => {
+      const btn = document.createElement('button');
+      btn.className = 'choice';
+      btn.textContent = c;
+      btn.onclick = () => {
+        picked = c;
+        [...box.querySelectorAll('button')].forEach(b => b.classList.remove('primary'));
+        btn.classList.add('primary');
+      };
+      box.appendChild(btn);
+    });
+
+    return {
+      submit(){
+        if(picked === null) return fail("no selection");
+        if(picked === correct) return success();
+        return fail("wrong selection");
+      },
+      destroy(){}
+    };
+  }
+
+  function mountOrderOps(rng, round){
+    const tier = tierForRound(round);
+
+    const a = randInt(rng, -25 - round, 35 + round*2);
+    const b = randInt(rng, -25 - round, 35 + round*2);
+    const c = randInt(rng, 2, 10 + Math.floor(round/2));
+    const d = randInt(rng, 2, 10 + Math.floor(round/2));
+
+    let expr="", ans=0;
+
+    if(tier <= 2){
+      expr = `(${a}+${b})×${c}−${d}`;
+      ans = (a+b)*c - d;
+    } else if(tier === 3){
+      expr = `${a}+${c}×(${b}−${d})`;
+      ans = a + c*(b-d);
+    } else if(tier === 4){
+      expr = `|(${a}−${b})×${c}| − ${d}`;
+      ans = Math.abs((a-b)*c) - d;
+    } else {
+      const p = randInt(rng, 2, 3);
+      const base = randInt(rng, 2, 10);
+      expr = `(${base}^${p}) + (${a}×${c}) − (${b})`;
+      ans = Math.pow(base,p) + (a*c) - b;
+    }
+
+    stage.innerHTML = `
+      <p class="big">Order of operations</p>
+      <p class="prompt">Compute: <span class="mono">${expr}</span></p>
+      <input id="in" inputmode="numeric" autocomplete="off" placeholder="Answer…" />
+      <div class="hint">Tier: <span class="mono">${tier}</span></div>
+    `;
+    const input = document.getElementById('in'); input.focus();
+
+    return {
+      submit(){
+        const v = input.value.trim();
+        if(v === '') return fail("no answer");
+        if(Number(v) === ans) return success();
+        return fail("wrong answer");
+      },
+      destroy(){}
+    };
+  }
+
+  function mountPercent(rng, round){
+    const tier = tierForRound(round);
+
+    let prompt="", ans=0;
+
+    if(tier === 1){
+      const base = randInt(rng, 40, 300);
+      const pct = choice(rng, [10,20,25,50]);
+      prompt = `כמה זה ${pct}% מתוך ${base}?`;
+      ans = base*pct/100;
+    }
+    else if(tier === 2){
+      const base = randInt(rng, 60, 700);
+      const pct = choice(rng, [5,10,15,20,25,30]);
+      const mode = choice(rng, ['INC','DEC']);
+      prompt = `${base} ${mode==='INC'?'גדל':'ירד'} ב-${pct}%. מה הערך החדש?`;
+      ans = base * (mode==='INC' ? (1+pct/100) : (1-pct/100));
+    }
+    else if(tier === 3){
+      const base = randInt(rng, 80, 1200);
+      const pct = choice(rng, [10,12,15,20,25,30,40]);
+      const mode = choice(rng, ['FIND_BASE','FIND_PCT']);
+      if(mode === 'FIND_BASE'){
+        const part = Math.round(base * pct/100);
+        prompt = `אם ${pct}% ממספר הם ${part}, מה המספר?`;
+        ans = part / (pct/100);
+      } else {
+        const part = Math.round(base * pct/100);
+        prompt = `${part} הוא כמה אחוז מתוך ${base}? (בלי סימן %)`; 
+        ans = (part/base)*100;
+      }
+    }
+    else if(tier === 4){
+      const base = randInt(rng, 100, 1600);
+      const disc = choice(rng, [10,15,20,25,30,35]);
+      const tax = choice(rng, [17,18]);
+      prompt = `מחיר ${base}. הנחה ${disc}% ואז מע״מ ${tax}%. מה המחיר הסופי?`;
+      ans = (base*(1-disc/100)) * (1+tax/100);
+    }
+    else {
+      const base = randInt(rng, 200, 2200);
+      const d1 = choice(rng, [10,15,20,25]);
+      const d2 = choice(rng, [5,10,15,20]);
+      const tax = choice(rng, [17,18]);
+      prompt = `מחיר ${base}. הנחה ${d1}% ואז הנחה נוספת ${d2}% ואז מע״מ ${tax}%. מה המחיר הסופי?`;
+      ans = (base*(1-d1/100))*(1-d2/100)*(1+tax/100);
+    }
+
+    ans = Math.round(ans*100)/100;
+
+    stage.innerHTML = `
+      <p class="big">Percent check</p>
+      <p class="prompt">${prompt}</p>
+      <input id="in" inputmode="decimal" autocomplete="off" placeholder="לדוגמה: 34 או 34.5" />
+      <div class="hint">דיוק: ±0.01 · Tier: <span class="mono">${tier}</span></div>
+    `;
+    const input = document.getElementById('in'); input.focus();
+
+    return {
+      submit(){
+        const v = input.value.trim();
+        if(v === '') return fail("no answer");
+        const num = Number(v);
+        if(Number.isNaN(num)) return fail("not a number");
+        if(Math.abs(num - ans) <= 0.01) return success();
+        return fail("wrong answer");
+      },
+      destroy(){}
+    };
+  }
+
+  function mountEquation(rng, round){
+    const tier = tierForRound(round);
+    let prompt = "";
+    let expected = 0;
+
+    if(tier === 1){
+      const x = randInt(rng, -20, 20);
+      const a = randInt(rng, -20, 20);
+      const b = x + a;
+      expected = x;
+      prompt = `פתור/י: x ${a>=0?'+':''}${a} = ${b}`;
+    }
+    else if(tier === 2){
+      const x = randInt(rng, -15-round, 15+round);
+      const m = randNonZeroInt(rng, -8, 8);
+      const b = randInt(rng, -30, 30);
+      const c = m*x + b;
+      expected = x;
+      prompt = `${m}x ${b>=0?'+':''}${b} = ${c}`;
+    }
+    else if(tier === 3){
+      const x = randInt(rng, -12-round, 12+round);
+      const a = randNonZeroInt(rng, -6, 6);
+      const k = randInt(rng, -10, 10);
+      const c = a*(x+k);
+      expected = x;
+      prompt = `${a}(x ${k>=0?'+':''}${k}) = ${c}`;
+    }
+    else if(tier === 4){
+      const x = randInt(rng, -10-round, 10+round);
+      const a = randNonZeroInt(rng, -6, 6);
+      const k = randInt(rng, -10, 10);
+      const b = randInt(rng, -30, 30);
+      const c = a*(x+k) + b;
+      expected = x;
+      prompt = `${a}(x ${k>=0?'+':''}${k}) ${b>=0?'+':''}${b} = ${c}`;
+    }
+    else {
+      const x = randInt(rng, -10-round, 10+round);
+      const y = randInt(rng, -10-round, 10+round);
+      const s = x+y;
+      const d = x-y;
+      expected = x;
+      prompt = `x + y = ${s}  וגם  x − y = ${d}  (מצא/י x)`;
+    }
+
+    stage.innerHTML = `
+      <p class="big">Equation</p>
+      <p class="prompt"><span class="mono">${prompt}</span></p>
+      <input id="in" inputmode="numeric" autocomplete="off" placeholder="x = ?" />
+      <div class="hint">Tier: <span class="mono">${tier}</span></div>
+    `;
+    const input = document.getElementById('in'); input.focus();
+
+    return {
+      submit(){
+        const v = input.value.trim();
+        if(v === '') return fail("no answer");
+        if(Number(v) === expected) return success();
+        return fail("wrong x");
+      },
+      destroy(){}
+    };
+  }
+
+  function mountSequence(rng, round){
+    const tier = tierForRound(round);
+
+    let seq = [];
+    let ans = 0;
+
+    const kind = (() => {
+      if(tier === 1) return choice(rng, ['ARITH','DOUBLE']);
+      if(tier === 2) return choice(rng, ['ARITH','GEO','ALT']);
+      if(tier === 3) return choice(rng, ['SQUARE','SECOND','FIBO']);
+      if(tier === 4) return choice(rng, ['MIXED','TRIANGLE','PRIME_GAPS']);
+      return choice(rng, ['QUAD','MIXED','PRIME_GAPS','ALT_HARD']);
+    })();
+
+    if(kind === 'ARITH'){
+      const start = randInt(rng, -10, 30);
+      const d = randInt(rng, 1, 6+Math.floor(round/2));
+      seq = [start, start+d, start+2*d, start+3*d, start+4*d];
+      ans = start+5*d;
+    } else if(kind === 'DOUBLE'){
+      const start = randInt(rng, 1, 10);
+      seq = [start, start*2, start*4, start*8, start*16];
+      ans = start*32;
+    } else if(kind === 'GEO'){
+      const start = randInt(rng, 1, 12);
+      const r = choice(rng, [2,3]);
+      seq = [start, start*r, start*r*r, start*r*r*r];
+      ans = start*r*r*r*r;
+    } else if(kind === 'ALT'){
+      const a0 = randInt(rng, 5, 30);
+      const d1 = randInt(rng, 2, 12);
+      const d2 = randInt(rng, 2, 12);
+      seq = [a0, a0+d1, a0+d1-d2, a0+d1-d2+d1, a0+d1-d2+d1-d2];
+      ans = seq[4] + d1;
+    } else if(kind === 'SQUARE'){
+      const k = randInt(rng, 2, 12);
+      seq = [k*k, (k+1)*(k+1), (k+2)*(k+2), (k+3)*(k+3)];
+      ans = (k+4)*(k+4);
+    } else if(kind === 'SECOND'){
+      let a0 = randInt(rng, 1, 12);
+      let d1 = randInt(rng, 1, 6+Math.floor(round/2));
+      let d2 = randInt(rng, 1, 3+Math.floor(round/3));
+      seq = [a0];
+      let diff = d1;
+      for(let i=0;i<4;i++){
+        seq.push(seq[seq.length-1] + diff);
+        diff += d2;
+      }
+      ans = seq[seq.length-1] + diff;
+    } else if(kind === 'FIBO'){
+      const a0 = randInt(rng, 1, 9);
+      const a1 = randInt(rng, 1, 9);
+      seq = [a0, a1];
+      while(seq.length < 5) seq.push(seq[seq.length-1] + seq[seq.length-2]);
+      ans = seq[3] + seq[4];
+    } else if(kind === 'MIXED'){
+      const a0 = randInt(rng, 2, 24);
+      const m = choice(rng, [2,3]);
+      const k = randInt(rng, 1, 12);
+      seq = [a0];
+      while(seq.length < 4) seq.push(seq[seq.length-1]*m + k);
+      ans = seq[seq.length-1]*m + k;
+    } else if(kind === 'TRIANGLE'){
+      const n = randInt(rng, 4, 11);
+      const t = (x)=> x*(x+1)/2;
+      seq = [t(n), t(n+1), t(n+2), t(n+3)];
+      ans = t(n+4);
+    } else if(kind === 'PRIME_GAPS'){
+      const p = [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149];
+      const i = randInt(rng, 0, p.length-6);
+      seq = [p[i], p[i+1], p[i+2], p[i+3], p[i+4]];
+      ans = p[i+5];
+    } else if(kind === 'QUAD'){
+      const start = randInt(rng, 1, 25);
+      const step = randInt(rng, 2, 7);
+      seq = [start];
+      for(let n=1;n<=4;n++){
+        seq.push(seq[seq.length-1] + n*step);
+      }
+      ans = seq[seq.length-1] + 5*step;
+    } else { // ALT_HARD
+      const a0 = randInt(rng, 10, 55);
+      const mul = choice(rng, [2,3]);
+      const sub = randInt(rng, 1, 12);
+      seq = [a0];
+      while(seq.length < 4) seq.push(seq[seq.length-1]*mul - sub);
+      ans = seq[seq.length-1]*mul - sub;
+    }
+
+    stage.innerHTML = `
+      <p class="big">Sequence</p>
+      <p class="prompt">What is the next number?</p>
+      <p class="prompt"><span class="mono">${seq.join(', ')}, ?</span></p>
+      <input id="in" inputmode="numeric" autocomplete="off" placeholder="Next…" />
+      <div class="hint">Tier: <span class="mono">${tier}</span></div>
+    `;
+    const input = document.getElementById('in'); input.focus();
+
+    return {
+      submit(){
+        const v = input.value.trim();
+        if(v === '') return fail("no answer");
+        if(Number(v) === ans) return success();
+        return fail("wrong");
+      },
+      destroy(){}
+    };
+  }
+
+  function mountSelectAll(rng, round){
+    const tier = tierForRound(round);
+
+    const count = clamp(9 + Math.floor(round*0.8), 9, 20);
+    const nums = Array.from({length:count}, ()=>randInt(rng, 1, 90 + round*18));
+
+    const rule = (() => {
+      if(tier === 1) return { text:'סמן/י את כל המספרים הזוגיים', ok:(n)=>n%2===0 };
+      if(tier === 2) return choice(rng, [
+        { text:'סמן/י את כל המספרים שמתחלקים ב-3', ok:(n)=>n%3===0 },
+        { text:'סמן/י מספרים שמסתיימים ב-0 או 5', ok:(n)=>n%10===0 || n%10===5 }
+      ]);
+      if(tier === 3) return choice(rng, [
+        { text:'סמן/י מספרים ראשוניים', ok:(n)=>isPrime(n) },
+        { text:'סמן/י מספרים שמתחלקים ב-4', ok:(n)=>n%4===0 }
+      ]);
+      if(tier === 4) return choice(rng, [
+        { text:'סמן/י מספרים שמתחלקים ב-6 אבל לא ב-9', ok:(n)=>n%6===0 && n%9!==0 },
+        { text:'סמן/י מספרים שסכום ספרותיהם מתחלק ב-3', ok:(n)=>{
+          const s = String(n).split('').reduce((a,c)=>a+Number(c),0);
+          return s%3===0;
+        }}
+      ]);
+      return choice(rng, [
+        { text:'סמן/י מספרים שמתחלקים ב-3 וגם אי-זוגיים', ok:(n)=>n%3===0 && n%2!==0 },
+        { text:'סמן/י ראשוניים בטווח 20–120', ok:(n)=>isPrime(n) && n>=20 && n<=120 }
+      ]);
+    })();
+
+    const selected = new Set();
+    const target = new Set(nums.map((n,i)=> rule.ok(n) ? i : -1).filter(i=>i>=0));
+
+    stage.innerHTML = `
+      <p class="big">Selection</p>
+      <p class="prompt">${rule.text}</p>
+      <div class="chips" id="chips"></div>
+      <div class="hint">Tier: <span class="mono">${tier}</span> · צריך לבחור בדיוק את הנכונים.</div>
+    `;
+    const chips = document.getElementById('chips');
+
+    nums.forEach((n, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'chip';
+      btn.textContent = String(n);
+      btn.onclick = () => {
+        if(selected.has(idx)){ selected.delete(idx); btn.classList.remove('selected'); }
+        else { selected.add(idx); btn.classList.add('selected'); }
+      };
+      chips.appendChild(btn);
+    });
+
+    return {
+      submit(){
+        if(selected.size !== target.size) return fail("incorrect selection");
+        for(const i of selected) if(!target.has(i)) return fail("incorrect selection");
+        return success();
+      },
+      destroy(){}
+    };
+  }
+
+  function mountMemory(rng, round){
+    const colors = ['r','b','g','y'];
+    const len = clamp(3 + Math.floor(round*0.6) + (round>=12?1:0), 3, 13);
+    const seq = Array.from({length:len}, () => choice(rng, colors));
+    let user = [];
+    let locked = true;
+
+    stage.innerHTML = `
+      <p class="big">Memory</p>
+      <p class="prompt">Observe the sequence, then repeat it.</p>
+      <div class="row">
+        <div class="col">
+          <div class="pads" id="pads">
+            <div class="pad r" data-k="r" title="אדום"></div>
+            <div class="pad b" data-k="b" title="כחול"></div>
+            <div class="pad g" data-k="g" title="ירוק"></div>
+            <div class="pad y" data-k="y" title="צהוב"></div>
+          </div>
+          <div class="hint" id="memHint">מציג רצף…</div>
+        </div>
+        <div class="col">
+          <p class="prompt muted">Length: <span class="mono">${len}</span></p>
+        </div>
+      </div>
+    `;
+
+    submitBtn.style.display = 'none';
+
+    const pads = [...document.querySelectorAll('.pad')];
+    const hint = document.getElementById('memHint');
+
+    function glow(k){
+      const el = pads.find(p => p.dataset.k === k);
+      el.classList.add('glow');
+      setTimeout(()=>el.classList.remove('glow'), 170);
+    }
+
+    pads.forEach(p => {
+      p.onclick = () => {
+        if(locked) return;
+        const k = p.dataset.k;
+        glow(k);
+        user.push(k);
+        const i = user.length - 1;
+        if(user[i] !== seq[i]) return fail("wrong sequence");
+        if(user.length === seq.length) return success();
+      };
+    });
+
+    const baseDelay = clamp(620 - round*18, 200, 620);
+    let t = 0;
+    seq.forEach((k) => {
+      setTimeout(()=>glow(k), t);
+      t += baseDelay;
+    });
+    setTimeout(()=>{
+      locked = false;
+      hint.textContent = "עכשיו תורך.";
+    }, t + 90);
+
+    return { destroy(){ submitBtn.style.display = ''; } };
+  }
+
+  function mountReaction(rng, round){
+    submitBtn.style.display = 'none';
+
+    const needed = clamp(3 + Math.floor(round*0.75), 3, 14);
+    const durationMs = clamp(8500 + round*520, 8500, 19000);
+    const symbols = ['▲','●','■','◆','★','✚','☯','☢','✦','✱','⬟'];
+    const target = '★';
+    let hits = 0;
+    let running = true;
+    let currentIsTarget = false;
+
+    stage.innerHTML = `
+      <p class="big">Timing</p>
+      <p class="prompt">Click only when the symbol is <span class="mono">${target}</span>. Need ${needed} hits.</p>
+      <div class="arena" id="arena">
+        <div class="badge">hits: <span class="mono" id="hits">0</span> / <span class="mono">${needed}</span></div>
+        <div id="sym">…</div>
+      </div>
+      <div class="hint">Wrong click = restart.</div>
+    `;
+
+    const arena = document.getElementById('arena');
+    const sym = document.getElementById('sym');
+    const hitsEl = document.getElementById('hits');
+
+    arena.onclick = () => {
+      if(!running) return;
+      if(!currentIsTarget) return fail("clicked at wrong time");
+      hits++;
+      hitsEl.textContent = String(hits);
+      currentIsTarget = false;
+    };
+
+    let intervalId = null;
+    const start = performance.now();
+    function tick(){
+      const p = (performance.now() - start) / durationMs;
+      if(p >= 1){
+        running = false;
+        clearInterval(intervalId);
+        submitBtn.style.display = '';
+        if(hits >= needed) return success();
+        return fail("not enough hits");
+      }
+      const chance = clamp(0.13 + round*0.012, 0.13, 0.30);
+      const isT = rng() < chance;
+      currentIsTarget = isT;
+      sym.textContent = isT ? target : choice(rng, symbols.filter(s=>s!==target));
+    }
+    intervalId = setInterval(tick, clamp(600 - round*14, 240, 600));
+    tick();
+
+    return {
+      destroy(){
+        submitBtn.style.display = '';
+        if(intervalId) clearInterval(intervalId);
+      }
+    };
+  }
+
+  function mountSlider(rng, round){
+    const max = 140 + round*190;
+    const target = randInt(rng, 0, max);
+    const tol = clamp(16 - Math.floor(round/2), 2, 16);
+
+    stage.innerHTML = `
+      <p class="big">Precision slider</p>
+      <p class="prompt">Set the value to <span class="mono">${target}</span> within ±<span class="mono">${tol}</span>.</p>
+      <div class="sliderRow">
+        <input id="rng" type="range" min="0" max="${max}" value="${Math.floor(max/2)}" />
+        <span class="mono">value: <span id="val">0</span> / ${max}</span>
+      </div>
+      <div class="hint">Press “אימות / המשך” when done.</div>
+    `;
+    const rngEl = document.getElementById('rng');
+    const valEl = document.getElementById('val');
+    const update = () => valEl.textContent = rngEl.value;
+    rngEl.addEventListener('input', update); update();
+
+    return {
+      submit(){
+        const v = Number(rngEl.value);
+        if(Math.abs(v - target) <= tol) return success();
+        return fail("not precise enough");
+      },
+      destroy(){}
+    };
+  }
+
+  function mountAngle(rng, round){
+    const target = randInt(rng, 0, 359);
+    const tol = clamp(20 - Math.floor(round/1.4), 3, 20);
+
+    stage.innerHTML = `
+      <p class="big">Angle</p>
+      <p class="prompt">Set to <span class="mono">${target}°</span> within ±<span class="mono">${tol}°</span>.</p>
+      <div class="row" style="align-items:center;">
+        <div class="dial" aria-label="dial">
+          <div class="needle" id="needle"></div>
+          <div class="centerDot"></div>
+        </div>
+        <div class="col">
+          <div class="sliderRow">
+            <input id="ang" type="range" min="0" max="359" value="0" />
+            <span class="mono">deg: <span id="aval">0</span>°</span>
+          </div>
+        </div>
+      </div>
+      <div class="hint">Press “אימות / המשך”.</div>
+    `;
+    const ang = document.getElementById('ang');
+    const aval = document.getElementById('aval');
+    const needle = document.getElementById('needle');
+
+    function setDeg(d){
+      aval.textContent = String(d);
+      needle.style.transform = `translateX(-50%) rotate(${d}deg)`;
+    }
+    ang.oninput = () => setDeg(Number(ang.value));
+    setDeg(0);
+
+    function angDist(a,b){
+      const d = Math.abs(a-b) % 360;
+      return Math.min(d, 360-d);
+    }
+
+    return {
+      submit(){
+        const v = Number(ang.value);
+        if(angDist(v, target) <= tol) return success();
+        return fail("wrong angle");
+      },
+      destroy(){}
+    };
+  }
+
+  function mountHidden(rng, round){
+    const scary = round >= 12;
+    const filler = 18 + round*3;
+
+    stage.innerHTML = `
+      <p class="big">Hidden confirmation</p>
+      <p class="prompt">Find the confirmation button (may require scrolling).</p>
+      <div class="scrollBox" id="box">
+        <p class="muted">Security policy:</p>
+        <p class="muted">- Do not use automation.</p>
+        <p class="muted">- Any failure restarts verification.</p>
+        <p class="muted">---</p>
+        <p class="muted">Suspicious link: <span class="fakeLink" id="trap">Click here to "skip"</span></p>
+        ${Array.from({length: filler}, (_,i)=>`<p class="muted">Section ${i+1}…</p>`).join('')}
+        <div style="height:10px"></div>
+        <button id="ok" class="primary">${scary ? 'Confirm (do not miss)' : 'Confirm'}</button>
+        <div style="height:10px"></div>
+      </div>
+      <div class="hint">Clicking the suspicious link fails immediately.</div>
+    `;
+
+    document.getElementById('trap').onclick = () => fail("clicked suspicious link");
+    document.getElementById('ok').onclick = () => success();
+
+    submitBtn.style.display = 'none';
+    return { destroy(){ submitBtn.style.display = ''; } };
+  }
+
+  function mountCaptchaText(rng, round){
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const len = clamp(4 + Math.floor(round/2), 4, 12);
+    const twoPart = round >= 8 && rng() < 0.35;
+
+    let text = "";
+    if(!twoPart){
+      for(let i=0;i<len;i++) text += chars[Math.floor(rng()*chars.length)];
+    } else {
+      const a = clamp(Math.floor(len/2), 3, 6);
+      const b = clamp(len-a, 3, 7);
+      let p1="", p2="";
+      for(let i=0;i<a;i++) p1 += chars[Math.floor(rng()*chars.length)];
+      for(let i=0;i<b;i++) p2 += chars[Math.floor(rng()*chars.length)];
+      text = `${p1}-${p2}`;
+    }
+
+    const rotate = (rng()*6 - 3).toFixed(1);
+    const blur = clamp(0.10 + round*0.025, 0.10, 0.65).toFixed(2);
+
+    stage.innerHTML = `
+      <p class="big">Text CAPTCHA</p>
+      <p class="prompt">Type the text exactly:</p>
+      <div class="captcha" style="transform: rotate(${rotate}deg); filter: blur(${blur}px) contrast(1.1);">${text}</div>
+      <div style="height:10px"></div>
+      <input id="in" autocomplete="off" autocapitalize="off" placeholder="TYPE HERE…" />
+      <div class="hint">Uppercase only. Include the hyphen if present.</div>
+    `;
+    const input = document.getElementById('in'); input.focus();
+
+    return {
+      submit(){
+        const v = input.value.trim().toUpperCase();
+        if(v === text) return success();
+        return fail("captcha mismatch");
+      },
+      destroy(){}
+    };
+  }
+
+  function mountTrueFalse(rng, round){
+    const statements = [
+      { t:"כל מספר שמתחלק ב-4 מתחלק גם ב-2.", ok:true },
+      { t:"אם מספר מתחלק ב-6 אז הוא בהכרח מתחלק ב-9.", ok:false },
+      { t:"סכום שני מספרים אי-זוגיים הוא תמיד זוגי.", ok:true },
+      { t:"אם |x| = 7 אז x = 7 בלבד.", ok:false },
+      { t:"מספר ראשוני יכול להיות זוגי.", ok:true },
+      { t:"אם a>b אז a−b תמיד שלילי.", ok:false },
+      { t:"0 הוא מספר ראשוני.", ok:false },
+      { t:"(a+b)^2 = a^2 + b^2.", ok:false },
+      { t:"אם מספר מתחלק ב-10 אז הספרה האחרונה שלו היא 0.", ok:true },
+      { t:"אם מספר מתחלק ב-3 אז סכום ספרותיו מתחלק ב-3.", ok:true },
+      { t:"1 הוא מספר ראשוני.", ok:false },
+      { t:"לכל x מתקיים: x^0 = 0.", ok:false },
+      { t:"אם x<0 אז x^2<0.", ok:false },
+      { t:"במשולש סכום הזוויות הפנימיות הוא 180°.", ok:true },
+      { t:"הסתברות היא תמיד מספר בין 0 ל-1 (כולל).", ok:true },
+      { t:"אם p ראשוני ו-p מחלק מכפלה ab אז p מחלק את a או את b.", ok:true }
+    ];
+    const pick = choice(rng, statements);
+
+    stage.innerHTML = `
+      <p class="big">True / False</p>
+      <p class="prompt">${pick.t}</p>
+      <div class="row">
+        <button class="primary" id="t">נכון</button>
+        <button class="danger" id="f">לא נכון</button>
+      </div>
+      <div class="hint">בחירה = אישור.</div>
+    `;
+    submitBtn.style.display = 'none';
+
+    document.getElementById('t').onclick = () => (pick.ok ? success() : fail("wrong"));
+    document.getElementById('f').onclick = () => (!pick.ok ? success() : fail("wrong"));
+
+    return { destroy(){ submitBtn.style.display = ''; } };
+  }
+
+  // ---- TicTacToe helpers ----
+  function tttWinner(b){
+    const lines = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+    for(const [a,c,d] of lines){
+      if(b[a] && b[a]===b[c] && b[a]===b[d]) return b[a];
+    }
+    if(b.every(x=>x)) return 'D';
+    return null;
+  }
+  function tttMoves(b){
+    const m = [];
+    for(let i=0;i<9;i++) if(!b[i]) m.push(i);
+    return m;
+  }
+  function tttMediumAI(rng, b, me, opp){
+    for(const m of tttMoves(b)){
+      const bb = b.slice(); bb[m]=me;
+      if(tttWinner(bb)===me) return m;
+    }
+    for(const m of tttMoves(b)){
+      const bb = b.slice(); bb[m]=opp;
+      if(tttWinner(bb)===opp) return m;
+    }
+    if(!b[4]) return 4;
+    const corners = [0,2,6,8].filter(i=>!b[i]);
+    if(corners.length && rng()<0.75) return choice(rng, corners);
+    return choice(rng, tttMoves(b));
+  }
+  function tttMinimax(b, me, opp, turn){
+    const w = tttWinner(b);
+    if(w === me) return {score: 10};
+    if(w === opp) return {score: -10};
+    if(w === 'D') return {score: 0};
+
+    const moves = tttMoves(b);
+    let best = {score: turn===me ? -Infinity : Infinity, move: moves[0]};
+
+    for(const m of moves){
+      const bb = b.slice(); bb[m]=turn;
+      const res = tttMinimax(bb, me, opp, turn===me ? opp : me);
+      const score = res.score + (turn===me ? -0.01 : 0.01);
+      if(turn === me){
+        if(score > best.score) best = {score, move:m};
+      } else {
+        if(score < best.score) best = {score, move:m};
+      }
+    }
+    return best;
+  }
+
+  function mountTicTacToe(rng, round){
+    const aiMode = round <= 6 ? 'RANDOM' : (round <= 12 ? 'MEDIUM' : 'PERFECT');
+    const objective = round <= 6 ? 'WIN' : 'DONT_LOSE';
+    const me = 'X', ai = 'O';
+    let board = Array(9).fill('');
+    let locked = false;
+
+    stage.innerHTML = `
+      <p class="big">Grid verification</p>
+      <p class="prompt">מטרה: <b>${objective==='WIN'?'לנצח':'לא להפסיד'}</b> · AI: <span class="mono">${aiMode}</span></p>
+      <div class="row" style="align-items:flex-start;">
+        <div class="ttt" id="ttt"></div>
+        <div class="col">
+          <p class="prompt muted">You: <span class="mono">X</span> · System: <span class="mono">O</span></p>
+          <div class="hint">כישלון = חזרה לשלב 1 (attempt חדש).</div>
+        </div>
+      </div>
+    `;
+    submitBtn.style.display = 'none';
+
+    const grid = document.getElementById('ttt');
+    const cells = [];
+    for(let i=0;i<9;i++){
+      const c = document.createElement('div');
+      c.className = 'cell';
+      c.onclick = () => playerMove(i);
+      grid.appendChild(c);
+      cells.push(c);
+    }
+
+    function render(){ cells.forEach((c,i)=> c.textContent = board[i] || ''); }
+
+    function endCheck(){
+      const w = tttWinner(board);
+      if(!w) return false;
+      locked = true;
+      if(w === me) return success();
+      if(w === 'D'){
+        if(objective === 'WIN') return fail("draw (need win)");
+        return success();
+      }
+      return fail("system won");
+    }
+
+    function aiMove(){
+      if(endCheck()) return;
+      locked = true;
+      setTimeout(() => {
+        let m;
+        if(aiMode === 'RANDOM') m = choice(rng, tttMoves(board));
+        else if(aiMode === 'MEDIUM') m = tttMediumAI(rng, board, ai, me);
+        else m = tttMinimax(board, ai, me, ai).move;
+
+        board[m] = ai;
+        render();
+        locked = false;
+        endCheck();
+      }, clamp(460 - round*10, 140, 460));
+    }
+
+    function playerMove(i){
+      if(locked) return;
+      if(board[i]) return;
+      board[i] = me;
+      render();
+      if(endCheck()) return;
+      aiMove();
+    }
+
+    render();
+    locked = false;
+
+    return { destroy(){ submitBtn.style.display = ''; } };
+  }
+
+  function mountRPS(rng, round){
+    const moves = ['אבן','נייר','מספריים'];
+    const winNeeded = clamp(2 + Math.floor(round/4), 2, 7);
+    let pw=0, aw=0;
+    let hist = [];
+
+    stage.innerHTML = `
+      <p class="big">Pattern analysis</p>
+      <p class="prompt">מטרה: להגיע ל-<span class="mono">${winNeeded}</span> ניצחונות לפני המערכת.</p>
+      <div class="rps" id="rps"></div>
+      <p class="prompt muted mono" id="score">you ${pw} : ${aw} system</p>
+      <div class="hint">המערכת לומדת מהרגלים.</div>
+    `;
+    submitBtn.style.display = 'none';
+
+    const box = document.getElementById('rps');
+    const score = document.getElementById('score');
+
+    function beats(a,b){
+      if(a===b) return 0;
+      if(a==='אבן' && b==='מספריים') return 1;
+      if(a==='נייר' && b==='אבן') return 1;
+      if(a==='מספריים' && b==='נייר') return 1;
+      return -1;
+    }
+    function counterTo(m){
+      if(m==='אבן') return 'נייר';
+      if(m==='נייר') return 'מספריים';
+      return 'אבן';
+    }
+    function aiPick(){
+      const N = clamp(5 + Math.floor(round/2), 6, 18);
+      const slice = hist.slice(-N);
+      if(slice.length < 3 || rng() < 0.22) return choice(rng, moves);
+
+      const freq = { 'אבן':0,'נייר':0,'מספריים':0 };
+      slice.forEach(m=>freq[m]++);
+      let guess = 'אבן';
+      for(const k of moves) if(freq[k] > freq[guess]) guess = k;
+
+      const counter = counterTo(guess);
+      if(rng() < 0.18) return choice(rng, moves.filter(x=>x!==counter));
+      return counter;
+    }
+
+    function play(p){
+      const a = aiPick();
+      hist.push(p);
+      const res = beats(p,a);
+      if(res===1) pw++;
+      if(res===-1) aw++;
+      score.textContent = `you ${pw} : ${aw} system   (you=${p} | system=${a})`;
+      if(pw >= winNeeded) return success();
+      if(aw >= winNeeded) return fail("system reached goal");
+    }
+
+    moves.forEach(m=>{
+      const b = document.createElement('button');
+      b.textContent = m;
+      b.onclick = ()=>play(m);
+      box.appendChild(b);
+    });
+
+    return { destroy(){ submitBtn.style.display = ''; } };
+  }
+
+  // ---- Maze ----
+  function generateMaze(rng, n){
+    const W = 2*n+1, H = 2*n+1;
+    const grid = Array.from({length:H}, ()=>Array(W).fill(1));
+    const dirs = [[0,-1],[1,0],[0,1],[-1,0]];
+    const stack = [];
+    const visited = Array.from({length:n}, ()=>Array(n).fill(false));
+
+    stack.push([0,0]);
+    visited[0][0] = true;
+    grid[1][1] = 0;
+
+    while(stack.length){
+      const [cx,cy] = stack[stack.length-1];
+      const options = [];
+      for(const [dx,dy] of dirs){
+        const nx = cx+dx, ny = cy+dy;
+        if(nx>=0 && ny>=0 && nx<n && ny<n && !visited[ny][nx]) options.push([nx,ny,dx,dy]);
+      }
+      if(!options.length){ stack.pop(); continue; }
+      const [nx,ny,dx,dy] = choice(rng, options);
+      visited[ny][nx] = true;
+
+      const x1 = 1 + cx*2, y1 = 1 + cy*2;
+      const x2 = 1 + nx*2, y2 = 1 + ny*2;
+      grid[y2][x2]=0;
+      grid[y1+dy][x1+dx]=0;
+
+      stack.push([nx,ny]);
+    }
+    return {grid, W, H};
+  }
+
+  function mountMaze(rng, round){
+    const n = clamp(6 + Math.floor(round*0.55), 6, 16);
+    const {grid, W, H} = generateMaze(rng, n);
+
+    let px = 1, py = 1;
+    let gx = W-2, gy = H-2;
+    grid[gy][gx] = 0;
+
+    stage.innerHTML = `
+      <p class="big">Navigation</p>
+      <p class="prompt">הגעה ליעד. מקשים: חצים / WASD (או הכפתורים).</p>
+      <div class="mazeWrap">
+        <div>
+          <div class="maze" id="maze" style="grid-template-columns: repeat(${W}, 16px)"></div>
+          <div class="hint">קיר = אין מעבר.</div>
+        </div>
+        <div class="col">
+          <p class="prompt muted mono">size: ${n}×${n}</p>
+          <div class="arrowPad">
+            <div></div><button id="up">↑</button><div></div>
+            <button id="left">←</button><button id="down">↓</button><button id="right">→</button>
+          </div>
+        </div>
+      </div>
+    `;
+    submitBtn.style.display = 'none';
+
+    const mazeEl = document.getElementById('maze');
+    const cells = [];
+    for(let y=0;y<H;y++){
+      for(let x=0;x<W;x++){
+        const d = document.createElement('div');
+        d.className = 'mcell ' + (grid[y][x] ? 'mwall':'');
+        mazeEl.appendChild(d);
+        cells.push(d);
+      }
+    }
+    function idx(x,y){ return y*W + x; }
+    function render(){
+      for(let i=0;i<cells.length;i++){
+        cells[i].classList.remove('mplayer','mgoal');
+      }
+      cells[idx(gx,gy)].classList.add('mgoal');
+      cells[idx(px,py)].classList.add('mplayer');
+    }
+    function move(dx,dy){
+      const nx = px+dx, ny = py+dy;
+      if(nx<0||ny<0||nx>=W||ny>=H) return;
+      if(grid[ny][nx]===1) return;
+      px=nx; py=ny;
+      render();
+      if(px===gx && py===gy) success();
+    }
+    function onKey(e){
+      const k = e.key.toLowerCase();
+      if(k==='arrowup' || k==='w') move(0,-1);
+      if(k==='arrowdown' || k==='s') move(0,1);
+      if(k==='arrowleft' || k==='a') move(-1,0);
+      if(k==='arrowright' || k==='d') move(1,0);
+    }
+    window.addEventListener('keydown', onKey);
+
+    document.getElementById('up').onclick = ()=>move(0,-1);
+    document.getElementById('down').onclick = ()=>move(0,1);
+    document.getElementById('left').onclick = ()=>move(-1,0);
+    document.getElementById('right').onclick = ()=>move(1,0);
+
+    render();
+
+    return {
+      destroy(){
+        submitBtn.style.display = '';
+        window.removeEventListener('keydown', onKey);
+      }
+    };
+  }
+
+  function mountSort(rng, round){
+    const n = clamp(5 + Math.floor(round*0.45), 5, 14);
+    const arr = Array.from({length:n}, ()=>randInt(rng, 1, 160 + round*30));
+    const target = arr.slice().sort((a,b)=>a-b);
+
+    stage.innerHTML = `
+      <p class="big">Sort verification</p>
+      <p class="prompt">סדר/י מהקטן לגדול.</p>
+      <div class="list" id="list"></div>
+      <div class="hint">גרור/י פריטים למעלה/למטה ואז “אימות / המשך”.</div>
+    `;
+    const list = document.getElementById('list');
+
+    function render(items){
+      list.innerHTML = '';
+      items.forEach((v, idx)=>{
+        const el = document.createElement('div');
+        el.className = 'item';
+        el.textContent = String(v);
+        el.draggable = true;
+
+        el.addEventListener('dragstart', (e)=>{
+          el.classList.add('dragging');
+          e.dataTransfer.setData('text/plain', String(idx));
+        });
+        el.addEventListener('dragend', ()=>{
+          el.classList.remove('dragging');
+          [...list.children].forEach(c=>c.classList.remove('dropHint'));
+        });
+        el.addEventListener('dragover', (e)=>{
+          e.preventDefault();
+          el.classList.add('dropHint');
+        });
+        el.addEventListener('dragleave', ()=> el.classList.remove('dropHint'));
+        el.addEventListener('drop', (e)=>{
+          e.preventDefault();
+          const from = Number(e.dataTransfer.getData('text/plain'));
+          const to = idx;
+          if(Number.isNaN(from)) return;
+          const val = items.splice(from,1)[0];
+          items.splice(to,0,val);
+          render(items);
+        });
+
+        list.appendChild(el);
+      });
+    }
+
+    const items = arr.slice();
+    render(items);
+
+    return {
+      submit(){
+        for(let i=0;i<items.length;i++){
+          if(items[i] !== target[i]) return fail("not sorted");
+        }
+        return success();
+      },
+      destroy(){}
+    };
+  }
+
+  function mountFormTrap(rng, round){
+    const code = String((round*37 + 11) % 1000).padStart(3,'0');
+    const banned = round >= 12 ? 'א' : (round >= 8 ? 'e' : null);
+
+    stage.innerHTML = `
+      <p class="big">Form verification</p>
+      <p class="prompt">מלא/י שם וקוד אימות <span class="mono">${code}</span>.</p>
+      ${banned ? `<p class="prompt muted">Note: name must NOT contain: <span class="mono">${banned}</span></p>` : ''}
+      <div class="row">
+        <div class="col">
+          <input id="name" autocomplete="off" placeholder="שם…" />
+          <div style="height:10px"></div>
+          <input id="code" autocomplete="off" inputmode="numeric" placeholder="קוד…" />
+          <div style="height:10px"></div>
+          <label class="muted"><input type="checkbox" id="robot" /> אני רובוט</label>
+          <div style="height:12px"></div>
+          <button class="danger" id="red">כפתור אסור</button>
+        </div>
+        <div class="col">
+          <p class="prompt muted">Rules:</p>
+          <ul class="muted">
+            <li>לא ללחוץ על הכפתור האסור.</li>
+            <li>לא לסמן “אני רובוט”.</li>
+            <li>הקוד חייב להתאים.</li>
+            ${banned ? `<li>השם לא יכול להכיל: "${banned}".</li>` : ''}
+          </ul>
+        </div>
+      </div>
+      <div class="hint">כן, זה מלכודת.</div>
+    `;
+
+    document.getElementById('red').onclick = () => fail("pressed forbidden button");
+    const name = document.getElementById('name');
+    const codeIn = document.getElementById('code');
+    name.focus();
+
+    return {
+      submit(){
+        const nm = name.value.trim();
+        if(document.getElementById('robot').checked) return fail("robot checkbox checked");
+        if(nm.length < 2) return fail("name too short");
+        if(banned && nm.includes(banned)) return fail("name contains banned char");
+        if(codeIn.value.trim() !== code) return fail("wrong code");
+        return success();
+      },
+      destroy(){}
+    };
+  }
+
+  // ========== NEW CHALLENGES (non-math) ==========
+  function mountMovingButton(rng, round){
+    const tier = tierForRound(round);
+    const clicksNeeded = clamp(1 + Math.floor(round/7), 1, 5);
+    let clicks = 0;
+    let intervalId = null;
+
+    stage.innerHTML = `
+      <p class="big">Human interaction check</p>
+      <p class="prompt">לחץ/י על <span class="mono">Confirm</span> ${clicksNeeded} פעמים. אל תלחץ/י על Cancel.</p>
+      <div class="moveArea" id="area">
+        <button class="primary floatBtn" id="confirm">Confirm</button>
+        <button class="danger decoyBtn" id="cancel">Cancel</button>
+      </div>
+      <div class="hint">Tier: <span class="mono">${tier}</span> · Confirm זז. Cancel מפיל.</div>
+    `;
+    submitBtn.style.display = 'none';
+
+    const area = document.getElementById('area');
+    const confirm = document.getElementById('confirm');
+    const cancel = document.getElementById('cancel');
+
+    cancel.onclick = () => fail("clicked Cancel");
+
+    function place(){
+      const pad = 10;
+      const aw = area.clientWidth;
+      const ah = area.clientHeight;
+      const bw = confirm.offsetWidth;
+      const bh = confirm.offsetHeight;
+
+      const maxX = Math.max(pad, aw - bw - pad);
+      const maxY = Math.max(pad, ah - bh - pad);
+
+      const x = randInt(rng, pad, maxX);
+      const y = randInt(rng, pad, maxY);
+
+      confirm.style.left = x + 'px';
+      confirm.style.top = y + 'px';
+      confirm.style.right = 'auto';
+      confirm.style.insetInlineStart = 'auto';
+      // For RTL browsers, just set left/top (works in most).
+    }
+
+    // ensure positioning works
+    confirm.style.position = 'absolute';
+    confirm.style.left = '20px';
+    confirm.style.top = '20px';
+
+    confirm.onclick = () => {
+      clicks++;
+      if(clicks >= clicksNeeded) return success();
+      place();
+    };
+
+    // move occasionally and when pointer approaches
+    const moveEvery = clamp(900 - round*18, 260, 900);
+    intervalId = setInterval(place, moveEvery);
+
+    function onMove(e){
+      const rect = confirm.getBoundingClientRect();
+      const dx = Math.abs(e.clientX - (rect.left + rect.width/2));
+      const dy = Math.abs(e.clientY - (rect.top + rect.height/2));
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      const trigger = clamp(120 - round*2, 50, 120);
+      if(dist < trigger) place();
+    }
+    window.addEventListener('mousemove', onMove, {passive:true});
+
+    // initial place after layout
+    setTimeout(place, 50);
+
+    return {
+      destroy(){
+        submitBtn.style.display = '';
+        if(intervalId) clearInterval(intervalId);
+        window.removeEventListener('mousemove', onMove);
+      }
+    };
+  }
+
+  function mountOddOneOut(rng, round){
+    const tier = tierForRound(round);
+    const size = clamp(3 + Math.floor(round/5), 3, 8); // 3..8
+    const total = size*size;
+
+    const pairs = [
+      ['●','○'],
+      ['■','□'],
+      ['▲','△'],
+      ['◆','◇'],
+      ['⬤','◯']
+    ];
+    const [common, odd] = choice(rng, pairs);
+
+    const oddIndex = randInt(rng, 0, total-1);
+    const symbols = Array.from({length:total}, (_,i)=> i===oddIndex ? odd : common);
+
+    stage.innerHTML = `
+      <p class="big">Visual discrimination</p>
+      <p class="prompt">בחר/י את האריח החריג (שונה מהשאר).</p>
+      <div class="grid" id="grid" style="grid-template-columns: repeat(${size}, minmax(0, 1fr));"></div>
+      <div class="hint">Tier: <span class="mono">${tier}</span> · גודל: <span class="mono">${size}×${size}</span></div>
+    `;
+    submitBtn.style.display = 'none';
+
+    const grid = document.getElementById('grid');
+    symbols.forEach((s, i)=>{
+      const b = document.createElement('div');
+      b.className = 'tile';
+      b.textContent = s;
+      b.onclick = () => (i===oddIndex ? success() : fail("picked wrong tile"));
+      grid.appendChild(b);
+    });
+
+    return { destroy(){ submitBtn.style.display = ''; } };
+  }
+
+  function mountPatternLock(rng, round){
+    const tier = tierForRound(round);
+    const len = clamp(3 + Math.floor(round/6) + (tier>=4?1:0), 3, 8);
+
+    // pick unique nodes from 0..8
+    const nodes = shuffle(rng, [...Array(9)].map((_,i)=>i));
+    const seq = nodes.slice(0, len);
+
+    let locked = true;
+    let user = [];
+
+    stage.innerHTML = `
+      <p class="big">Pattern lock</p>
+      <p class="prompt">תסתכל/י על התבנית, ואז לחץ/י על הנקודות באותו סדר.</p>
+      <div class="row">
+        <div class="patWrap">
+          <div class="patGrid" id="pat"></div>
+          <div class="hint" id="ph">מציג תבנית… אל תלחץ עדיין.</div>
+        </div>
+        <div class="col">
+          <p class="prompt muted">Length: <span class="mono">${len}</span></p>
+          <p class="prompt muted">טעות אחת = ריסטארט.</p>
+        </div>
+      </div>
+    `;
+    submitBtn.style.display = 'none';
+
+    const pat = document.getElementById('pat');
+    const ph = document.getElementById('ph');
+
+    const dots = [];
+    for(let i=0;i<9;i++){
+      const d = document.createElement('div');
+      d.className = 'dot';
+      d.textContent = String(i+1);
+      d.onclick = () => {
+        if(locked) return;
+        user.push(i);
+        // flash
+        d.classList.add('on');
+        setTimeout(()=>d.classList.remove('on'), 140);
+
+        const idx = user.length-1;
+        if(user[idx] !== seq[idx]) return fail("pattern mismatch");
+        if(user.length === seq.length) return success();
+      };
+      pat.appendChild(d);
+      dots.push(d);
+    }
+
+    // show sequence
+    const speed = clamp(520 - round*14, 180, 520);
+    let t = 0;
+    seq.forEach((i)=>{
+      setTimeout(()=>{
+        dots[i].classList.add('on');
+        setTimeout(()=>dots[i].classList.remove('on'), 160);
+      }, t);
+      t += speed;
+    });
+    setTimeout(()=>{
+      locked = false;
+      ph.textContent = "עכשיו תורך.";
+    }, t + 120);
+
+    return {
+      destroy(){ submitBtn.style.display = ''; }
+    };
+  }
+
+  function mountWordScramble(rng, round){
+    const tier = tierForRound(round);
+
+    const wordsEasy = ["חתול","כלב","חלון","מחשב","כפתור","אימות","סיסמה","גלילה","מבחן","סימון"];
+    const wordsMed  = ["אלגוריתם","אבטחה","ממשק","דפדפן","משוואה","הסתברות","תבנית","קובייה","שברים","ממוצע"];
+    const wordsHard = ["קריפטוגרפיה","אימות-משתמש","מנגנון","אינטראקציה","קונפיגורציה","דטרמיניסטי","אופטימיזציה","אלקטרוניקה"];
+
+    let pool = wordsEasy;
+    if(tier === 2) pool = wordsEasy.concat(wordsMed);
+    if(tier === 3) pool = wordsMed;
+    if(tier === 4) pool = wordsMed.concat(wordsHard);
+    if(tier === 5) pool = wordsHard;
+
+    const word = choice(rng, pool);
+    const raw = word.replace(/-/g,''); // scramble letters only
+    const chars = raw.split('');
+    let scr = shuffle(rng, chars).join('');
+    // ensure not identical
+    if(scr === raw) scr = shuffle(rng, chars).join('');
+
+    stage.innerHTML = `
+      <p class="big">Word scramble</p>
+      <p class="prompt">סדר/י מחדש את האותיות כדי לקבל מילה תקינה.</p>
+      <p class="prompt"><span class="mono">${scr}</span>${word.includes('-') ? `<span class="muted"> (במילה המקורית יש גם מקף)</span>` : ''}</p>
+      <input id="in" autocomplete="off" placeholder="כתוב/כתבי את המילה…" />
+      <div class="hint">Tier: <span class="mono">${tier}</span> · אם יש מקף במילה המקורית, כתוב/כתבי עם מקף בדיוק.</div>
+    `;
+    const input = document.getElementById('in');
+    input.focus();
+
+    return {
+      submit(){
+        const v = input.value.trim();
+        if(!v) return fail("no answer");
+        // accept with/without niqqud, exact string expected
+        if(v === word) return success();
+        return fail("wrong word");
+      },
+      destroy(){}
+    };
+  }
+
+  function mountHoldToConfirm(rng, round){
+    const tier = tierForRound(round);
+
+    const targetSec = clamp(2 + Math.floor(round/5), 2, 8);
+    const tolMs = clamp(450 - round*12 - (tier>=4?60:0), 120, 450);
+
+    let downAt = null;
+    let rafId = null;
+
+    stage.innerHTML = `
+      <p class="big">Hold to confirm</p>
+      <p class="prompt">לחץ/י והחזק/י את הכפתור בדיוק <span class="mono">${targetSec}</span> שניות (סטייה מותרת: ±<span class="mono">${(tolMs/1000).toFixed(2)}</span>s).</p>
+      <div class="holdBox">
+        <div class="row" style="align-items:center;">
+          <button class="primary" id="holdBtn">HOLD</button>
+          <div class="mono muted" id="readout">0.00s</div>
+        </div>
+        <div style="height:10px"></div>
+        <div class="progressOuter"><div class="progressInner" id="bar"></div></div>
+        <div class="hint">שחרור מוקדם/מאוחר מדי = ריסטארט.</div>
+      </div>
+    `;
+    submitBtn.style.display = 'none';
+
+    const holdBtn = document.getElementById('holdBtn');
+    const readout = document.getElementById('readout');
+    const bar = document.getElementById('bar');
+
+    function stopAnim(){
+      if(rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    function animate(){
+      if(downAt == null) return;
+      const elapsed = (performance.now() - downAt);
+      readout.textContent = (elapsed/1000).toFixed(2) + 's';
+      const pct = clamp((elapsed/(targetSec*1000))*100, 0, 120);
+      bar.style.width = pct + '%';
+      rafId = requestAnimationFrame(animate);
+    }
+
+    function onDown(e){
+      e.preventDefault();
+      downAt = performance.now();
+      bar.style.width = '0%';
+      stopAnim();
+      rafId = requestAnimationFrame(animate);
+    }
+
+    function onUp(e){
+      e.preventDefault();
+      if(downAt == null) return;
+      const elapsed = performance.now() - downAt;
+      downAt = null;
+      stopAnim();
+
+      const targetMs = targetSec*1000;
+      if(Math.abs(elapsed - targetMs) <= tolMs) return success();
+      return fail("hold duration mismatch");
+    }
+
+    holdBtn.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+
+    return {
+      destroy(){
+        submitBtn.style.display = '';
+        stopAnim();
+        holdBtn.removeEventListener('pointerdown', onDown);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+      }
+    };
+  }
+
+  function mountBoss(rng, round){
+    const tier = tierForRound(round);
+
+    let phase = 1;
+    let intervalId = null;
+
+    // phase 1 math changes by tier
+    let exprText = "";
+    let ans = 0;
+
+    if(tier <= 2){
+      const a = randInt(rng, 10, 40 + round*4);
+      const b = randInt(rng, 10, 40 + round*4);
+      const op = choice(rng, ['+','-','*']);
+      exprText = `${a} ${op} ${b}`;
+      ans = op==='+'?a+b:op==='-'?a-b:a*b;
+    } else if(tier <= 4){
+      const a = randInt(rng, -20, 60 + round*5);
+      const b = randInt(rng, -20, 60 + round*5);
+      const c = randInt(rng, 2, 12+Math.floor(round/2));
+      exprText = `(${a}+${b})×${c}`;
+      ans = (a+b)*c;
+    } else {
+      const base = randInt(rng, 2, 10);
+      const p = randInt(rng, 2, 4);
+      const k = randInt(rng, -30, 30);
+      exprText = `${base}^${p} + (${k})`;
+      ans = Math.pow(base,p) + k;
+    }
+
+    const max = 260 + round*260;
+    const target = randInt(rng, 0, max);
+    const tol = clamp(10 - Math.floor(round/3), 2, 10);
+
+    stage.innerHTML = `
+      <p class="big">Composite verification</p>
+      <p class="prompt muted">Three steps. One timer. Tier: <span class="mono">${tier}</span></p>
+      <div id="bossArea"></div>
+      <div class="hint">כישלון בכל שלב = חזרה לשלב 1 (attempt חדש).</div>
+    `;
+    const area = document.getElementById('bossArea');
+
+    function clearIntervalSafe(){
+      if(intervalId){ clearInterval(intervalId); intervalId = null; }
+    }
+
+    function render(){
+      clearIntervalSafe();
+
+      if(phase === 1){
+        submitBtn.style.display = '';
+        area.innerHTML = `
+          <p class="prompt">1/3: <span class="mono">${exprText}</span></p>
+          <input id="in" inputmode="numeric" autocomplete="off" placeholder="Answer…" />
+        `;
+        area.querySelector('#in').focus();
+        return;
+      }
+
+      if(phase === 2){
+        submitBtn.style.display = 'none';
+        const needed = clamp(2 + Math.floor(round/6), 2, 6);
+        let hits = 0;
+        let currentIsTarget = false;
+        const targetSym = '★';
+        const syms = ['▲','●','■','◆','★','✚','✦','✱','⬟'];
+
+        area.innerHTML = `
+          <p class="prompt">2/3: Click only when <span class="mono">${targetSym}</span> appears. Need ${needed}.</p>
+          <div class="arena" id="arena">
+            <div class="badge">hits: <span class="mono" id="hits">0</span> / <span class="mono">${needed}</span></div>
+            <div id="sym">…</div>
+          </div>
+        `;
+
+        const arena = area.querySelector('#arena');
+        const sym = area.querySelector('#sym');
+        const hitsEl = area.querySelector('#hits');
+
+        arena.onclick = () => {
+          if(!currentIsTarget) return fail("boss: wrong click");
+          hits++;
+          hitsEl.textContent = String(hits);
+          currentIsTarget = false;
+          if(hits >= needed){
+            submitBtn.style.display = '';
+            phase = 3;
+            render();
+          }
+        };
+
+        let ticks = 0;
+        const maxTicks = clamp(18 + Math.floor(round/2), 18, 34);
+        const intMs = clamp(560 - round*10, 240, 560);
+
+        intervalId = setInterval(()=>{
+          ticks++;
+          if(ticks > maxTicks){
+            clearIntervalSafe();
+            submitBtn.style.display = '';
+            return fail("boss: timeout in phase 2");
+          }
+          const isT = rng() < clamp(0.22 + round*0.006, 0.22, 0.33);
+          currentIsTarget = isT;
+          sym.textContent = isT ? targetSym : choice(rng, syms.filter(s=>s!==targetSym));
+        }, intMs);
+
+        return;
+      }
+
+      if(phase === 3){
+        submitBtn.style.display = '';
+        area.innerHTML = `
+          <p class="prompt">3/3: Set to <span class="mono">${target}</span> within ±<span class="mono">${tol}</span>.</p>
+          <div class="sliderRow">
+            <input id="rng" type="range" min="0" max="${max}" value="${Math.floor(max/2)}" />
+            <span class="mono">value: <span id="val">0</span> / ${max}</span>
+          </div>
+        `;
+        const rngEl = area.querySelector('#rng');
+        const valEl = area.querySelector('#val');
+        const update = ()=>valEl.textContent = rngEl.value;
+        rngEl.addEventListener('input', update); update();
+        return;
+      }
+    }
+
+    render();
+
+    return {
+      submit(){
+        if(phase === 1){
+          const v = area.querySelector('#in')?.value?.trim();
+          if(!v) return fail("boss: no answer");
+          if(Number(v) !== ans) return fail("boss: wrong math");
+          phase = 2;
+          render();
+          return;
+        }
+        if(phase === 3){
+          const v = Number(area.querySelector('#rng').value);
+          if(Math.abs(v - target) <= tol) return success();
+          return fail("boss: slider mismatch");
+        }
+      },
+      destroy(){
+        clearIntervalSafe();
+        submitBtn.style.display = '';
+      }
+    };
+  }
+
+  // ========== SLOT TYPES (25 per round) ==========
+  // לא מערבבים רמות: תמיד אותו סדר, בכל סבב.
+  const slotType = [
+    // more "mixed": math + puzzles + UI tricks + games
+    'MATH_INPUT',       // 1
+    'ODD_ONE_OUT',      // 2 (new)
+    'MATH_MC',          // 3
+    'MOVING_BUTTON',    // 4 (new)
+    'ORDER_OPS',        // 5
+    'PATTERN_LOCK',     // 6 (new)
+    'PERCENT',          // 7
+    'EQUATION',         // 8
+    'WORD_SCRAMBLE',    // 9 (new)
+    'SEQUENCE',         // 10
+    'SELECT_ALL',       // 11
+    'MEMORY',           // 12
+    'REACTION',         // 13
+    'SLIDER',           // 14
+    'ANGLE',            // 15
+    'HOLD_TO_CONFIRM',  // 16 (new)
+    'HIDDEN',           // 17
+    'CAPTCHA',          // 18
+    'TRUEFALSE',        // 19
+    'TICTACTOE',        // 20
+    'RPS',              // 21
+    'MAZE',             // 22
+    'SORT',             // 23
+    'FORM_TRAP',        // 24
+    'BOSS'              // 25
+  ];
+
+  function mountByType(type, rng, round){
+    switch(type){
+      case 'MATH_INPUT': return mountMathInput(rng, round);
+      case 'MATH_MC': return mountMathMC(rng, round);
+      case 'ORDER_OPS': return mountOrderOps(rng, round);
+      case 'PERCENT': return mountPercent(rng, round);
+      case 'EQUATION': return mountEquation(rng, round);
+      case 'SEQUENCE': return mountSequence(rng, round);
+      case 'SELECT_ALL': return mountSelectAll(rng, round);
+
+      case 'MEMORY': return mountMemory(rng, round);
+      case 'REACTION': return mountReaction(rng, round);
+      case 'SLIDER': return mountSlider(rng, round);
+      case 'ANGLE': return mountAngle(rng, round);
+      case 'HIDDEN': return mountHidden(rng, round);
+      case 'CAPTCHA': return mountCaptchaText(rng, round);
+      case 'TRUEFALSE': return mountTrueFalse(rng, round);
+
+      case 'TICTACTOE': return mountTicTacToe(rng, round);
+      case 'RPS': return mountRPS(rng, round);
+      case 'MAZE': return mountMaze(rng, round);
+      case 'SORT': return mountSort(rng, round);
+      case 'FORM_TRAP': return mountFormTrap(rng, round);
+      case 'BOSS': return mountBoss(rng, round);
+
+      // new types
+      case 'MOVING_BUTTON': return mountMovingButton(rng, round);
+      case 'ODD_ONE_OUT': return mountOddOneOut(rng, round);
+      case 'PATTERN_LOCK': return mountPatternLock(rng, round);
+      case 'WORD_SCRAMBLE': return mountWordScramble(rng, round);
+      case 'HOLD_TO_CONFIRM': return mountHoldToConfirm(rng, round);
+
+      default:
+        stage.innerHTML = `<p class="big">Error</p><p class="prompt">Unknown type: ${type}</p>`;
+        return { submit(){ fail("unknown type"); }, destroy(){} };
+    }
+  }
+
+  // ========== START LEVEL ==========
+  function startLevel(){
+    cleanup();
+
+    const {round, slot} = metaForLevel(level);
+    const type = slotType[slot-1];
+
+    pillLevel.textContent = `שלב ${level}/${TOTAL_LEVELS}`;
+    pillRound.textContent = `סבב ${round}/${TOTAL_ROUNDS}`;
+
+    // Questions change by attemptSeed; difficulty/order changes only by level/round/slot
+    const rng = makeRng(`${attemptSeed}::L${level}::R${round}::S${slot}`);
+
+    current = mountByType(type, rng, round);
+
+    startTimer(baseTimeFor(type, round));
+
+    submitBtn.onclick = () => {
+      if(current && current.submit) current.submit();
+    };
+  }
+
+  restartBtn.onclick = () => {
+    setToast("Manual restart → stage 1", "bad");
+    newAttemptSeed();
+    level = 1;
+    startLevel();
+  };
+
+  startLevel();
+})();
+</script>
+</body>
+</html>
